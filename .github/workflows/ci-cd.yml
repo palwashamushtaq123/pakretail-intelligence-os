@@ -1,0 +1,64 @@
+name: PakRetail BI OS CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Syntax check (compileall)
+        run: |
+          python -m compileall app.py config modules
+
+      - name: Verify dataset & RAG policy files
+        run: |
+          python -c "
+          from pathlib import Path
+          required = [
+              'data/orders.csv',
+              'data/products.csv',
+              'data/reviews.csv',
+              'docs/Billing_Policy.txt',
+              'docs/Delivery_Policy.txt',
+              'docs/Order_Fulfillment.txt',
+              'docs/Product_Catalog.txt',
+              'docs/Return_Policy.txt',
+              'docs/Warranty_Policy.txt',
+          ]
+          missing = [p for p in required if not Path(p).exists()]
+          assert not missing, f'Missing files: {missing}'
+          print('All required data and policy files verified.')
+          "
+
+      - name: Smoke test core imports
+        env:
+          GOOGLE_API_KEY_1: "ci-dummy-key"
+          GEMINI_MODEL: "gemini-3.6-flash"
+        run: |
+          python -c "
+          from modules.analytics import load_and_clean_orders, build_charts
+          from modules.rag_engine import PolicyRAGEngine
+          from modules.agents import RetailMultiAgentSystem
+          rag = PolicyRAGEngine('docs')
+          assert len(rag.chunks) > 0, 'RAG chunks empty'
+          print(f'Imports OK | Loaded {len(rag.chunks)} policy chunks.')
+          "

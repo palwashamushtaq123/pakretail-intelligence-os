@@ -1,0 +1,11 @@
+services:
+  pakretail-bi:
+    build: .
+    container_name: pakretail-intelligence-os
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    environment:
+      - GEMINI_MODEL=gemini-3.6-flash
+    restart: unless-stopped

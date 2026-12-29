@@ -1,0 +1,33 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# IDEs & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Streamlit & logs
+.streamlit/secrets.toml
+*.log
+
+# Generated exports / screenshots (keep data/*.csv & docs/*.txt tracked)
+predictions.csv
+classified_reviews.csv
+*.png
+*.jpg
+*.jpeg
